@@ -1,0 +1,61 @@
+import threading
+import time
+
+def click_loop(interval):
+    print("Auto Clicker started. Press Ctrl+C to stop.")
+    try:
+        while True:
+            print("Click!")
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        print("Auto Clicker stopped.")
+
+if __name__ == "__main__":
+    interval = input("Enter interval in seconds (default 0.1): ")
+    try:
+        interval = float(interval)
+    except ValueError:
+        interval = 0.1
+    click_loop(interval)
+
+class AutoClicker:
+    def __init__(self, master):
+        self.master = master
+        master.title("Auto Clicker")
+        master.geometry("300x150")
+
+        self.running = False
+        self.interval = tk.DoubleVar(value=0.1)
+
+        tk.Label(master, text="Interval (seconds):").pack(pady=5)
+        tk.Entry(master, textvariable=self.interval).pack(pady=5)
+
+        self.start_button = tk.Button(master, text="Start", command=self.start_clicking)
+        self.start_button.pack(pady=5)
+        self.stop_button = tk.Button(master, text="Stop", command=self.stop_clicking, state=tk.DISABLED)
+        self.stop_button.pack(pady=5)
+
+    def click_loop(self):
+        while self.running:
+            pyautogui.click()
+            time.sleep(self.interval.get())
+
+    def start_clicking(self):
+        if not self.running:
+            self.running = True
+            self.start_button.config(state=tk.DISABLED)
+            self.stop_button.config(state=tk.NORMAL)
+            threading.Thread(target=self.click_loop, daemon=True).start()
+
+    def stop_clicking(self):
+        self.running = False
+        self.start_button.config(state=tk.NORMAL)
+        self.stop_button.config(state=tk.DISABLED)
+
+if __name__ == "__main__":
+    try:
+        root = tk.Tk()
+        app = AutoClicker(root)
+        root.mainloop()
+    except Exception as e:
+        messagebox.showerror("Error", str(e))
